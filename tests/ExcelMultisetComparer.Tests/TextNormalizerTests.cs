@@ -9,9 +9,13 @@ public sealed class TextNormalizerTests
     [TestMethod]
     public void CanTrimAndUppercaseValues()
     {
-        var options = CommandLineOptions.Parse(
-            ["--left", "left.xlsx", "--right", "right.xlsx", "--caseInsensitive"]
-        );
+        var options = CommandLineOptions.Parse([
+            "--left",
+            "left.xlsx",
+            "--right",
+            "right.xlsx",
+            "--caseInsensitive",
+        ]);
         var normalizer = new TextNormalizer();
 
         var value = normalizer.Normalize("  FruVa  ", options);
@@ -22,15 +26,13 @@ public sealed class TextNormalizerTests
     [TestMethod]
     public void CanPreserveWhitespaceWhenRequested()
     {
-        var options = CommandLineOptions.Parse(
-            [
-                "--left",
-                "left.xlsx",
-                "--right",
-                "right.xlsx",
-                "--preserveWhitespace",
-            ]
-        );
+        var options = CommandLineOptions.Parse([
+            "--left",
+            "left.xlsx",
+            "--right",
+            "right.xlsx",
+            "--preserveWhitespace",
+        ]);
         var normalizer = new TextNormalizer();
 
         var value = normalizer.Normalize("  FruVa  ", options);

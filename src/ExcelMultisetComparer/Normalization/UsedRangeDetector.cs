@@ -21,9 +21,6 @@ internal sealed class UsedRangeDetector
             return UsedRange.Empty;
         }
 
-        return new UsedRange(
-            usedCells.Min(x => x.Row.RowNumber),
-            usedCells.Max(x => x.Cell.Key)
-        );
+        return new UsedRange(usedCells.Min(x => x.Row.RowNumber), usedCells.Max(x => x.Cell.Key));
     }
 }

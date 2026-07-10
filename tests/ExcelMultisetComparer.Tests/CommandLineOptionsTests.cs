@@ -8,25 +8,23 @@ public sealed class CommandLineOptionsTests
     [TestMethod]
     public void CanParseComparisonOptions()
     {
-        var options = CommandLineOptions.Parse(
-            [
-                "--left",
-                "left.xlsx",
-                "--right",
-                "right.xlsx",
-                "--sheet",
-                "Sheet1",
-                "--skipRows",
-                "2",
-                "--firstCellEquals",
-                "DoB",
-                "--sampleSize",
-                "3",
-                "--caseInsensitive",
-                "--preserveWhitespace",
-                "--includeEmptyRows",
-            ]
-        );
+        var options = CommandLineOptions.Parse([
+            "--left",
+            "left.xlsx",
+            "--right",
+            "right.xlsx",
+            "--sheet",
+            "Sheet1",
+            "--skipRows",
+            "2",
+            "--firstCellEquals",
+            "DoB",
+            "--sampleSize",
+            "3",
+            "--caseInsensitive",
+            "--preserveWhitespace",
+            "--includeEmptyRows",
+        ]);
 
         Assert.AreEqual("left.xlsx", options.LeftPath);
         Assert.AreEqual("right.xlsx", options.RightPath);

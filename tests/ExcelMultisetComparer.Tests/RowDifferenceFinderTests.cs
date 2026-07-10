@@ -14,10 +14,7 @@ public sealed class RowDifferenceFinderTests
             ["a"] = CreateBucket(["A"], 3, [2, 5]),
             ["b"] = CreateBucket(["B"], 1, [8]),
         };
-        var actual = new Dictionary<string, RowBucket>
-        {
-            ["a"] = CreateBucket(["A"], 1, [9]),
-        };
+        var actual = new Dictionary<string, RowBucket> { ["a"] = CreateBucket(["A"], 1, [9]) };
         var finder = new RowDifferenceFinder(new RowValueFormatter());
 
         var differences = finder.FindMissingRows(expected, actual, 10);
@@ -32,10 +29,7 @@ public sealed class RowDifferenceFinderTests
 
     private static RowBucket CreateBucket(string[] values, int count, int[] rowNumbers)
     {
-        var bucket = new RowBucket(values)
-        {
-            Count = count,
-        };
+        var bucket = new RowBucket(values) { Count = count };
 
         bucket.RowNumbers.AddRange(rowNumbers);
         return bucket;

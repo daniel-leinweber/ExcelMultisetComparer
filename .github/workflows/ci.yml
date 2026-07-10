@@ -1,0 +1,100 @@
+name: ci/cd
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🤘 checkout
+        uses: actions/checkout@v4
+
+      - name: 🔧 setup-dotnet
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: 'ga'
+
+      - name: ✓ check format
+        run: |
+          dotnet tool restore
+          dotnet csharpier check .
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 🤘 checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 🔧 setup-dotnet
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          dotnet-quality: 'ga'
+
+      - name: 🏷️ verify release tag is on main
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: 🔄 restore
+        run: dotnet restore -m:1
+
+      - name: 🙏 build
+        run: dotnet build --no-restore -m:1
+
+      - name: 🧪 test
+        run: dotnet test --no-build --no-restore
+
+      - name: 📦 publish (compile & package) artifacts
+        run: |
+          dotnet publish src/ExcelMultisetComparer/ExcelMultisetComparer.csproj -c Release -r win-x64 --self-contained -o bin/win-x64 -p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true
+          dotnet publish src/ExcelMultisetComparer/ExcelMultisetComparer.csproj -c Release -r osx-x64 --self-contained -o bin/osx-x64 -p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true
+          dotnet publish src/ExcelMultisetComparer/ExcelMultisetComparer.csproj -c Release -r osx-arm64 --self-contained -o bin/osx-arm64 -p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true
+          dotnet publish src/ExcelMultisetComparer/ExcelMultisetComparer.csproj -c Release -r linux-x64 --self-contained -o bin/linux-x64 -p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true
+
+      - name: ➡️  stage artifacts
+        run: |
+          mkdir -p ${{ runner.temp }}/staging
+          cp bin/win-x64/ExcelMultisetComparer.exe ${{ runner.temp }}/staging/ExcelMultisetComparer-windows-amd64.exe
+          cp bin/osx-x64/ExcelMultisetComparer ${{ runner.temp }}/staging/ExcelMultisetComparer-darwin-amd64
+          cp bin/osx-arm64/ExcelMultisetComparer ${{ runner.temp }}/staging/ExcelMultisetComparer-darwin-arm64
+          cp bin/linux-x64/ExcelMultisetComparer ${{ runner.temp }}/staging/ExcelMultisetComparer-linux-amd64
+
+      - name: ⬆️ upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: executables
+          path: ${{ runner.temp }}/staging/*
+
+  publish:
+    runs-on: ubuntu-latest
+    needs: [lint, build]
+    permissions:
+      contents: write
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+
+      - name: 🤘 checkout
+        uses: actions/checkout@v4
+
+      - name: ⬇️ download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: executables
+          path: ${{ runner.temp }}/dist
+
+      - name: 🚀 create draft release
+        uses: softprops/action-gh-release@v2
+        with:
+          draft: true
+          generate_release_notes: false
+          fail_on_unmatched_files: true
+          files: |
+            ${{ runner.temp }}/dist/ExcelMultisetComparer-windows-amd64.exe
+            ${{ runner.temp }}/dist/ExcelMultisetComparer-darwin-amd64
+            ${{ runner.temp }}/dist/ExcelMultisetComparer-darwin-arm64
+            ${{ runner.temp }}/dist/ExcelMultisetComparer-linux-amd64
